@@ -1,1 +1,1 @@
-export default { owner: "", repo: "" };
+export default { owner: "zakariamagg-cpu", repo: "casa-videos" };
