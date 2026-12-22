@@ -3,3 +3,6 @@
   command = "echo ok"
 [functions]
   directory = "netlify/functions"
+# L'key publique dyal Firebase (web/config.js). L'scan yb9a khddam 3la ay 7aja khra.
+[build.environment]
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyDM09o6-2UdAUKRcw0ZHcMF9wV0PyzHBtA"
