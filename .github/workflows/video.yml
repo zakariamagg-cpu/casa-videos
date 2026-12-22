@@ -1,0 +1,44 @@
+name: Video dyal lyoum
+on:
+  schedule:
+    - cron: "37 9 * * *"
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write, actions: write }
+concurrency: { group: video, cancel-in-progress: false }
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.base_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: generator/requirements.txt }
+      - run: pip install -r generator/requirements.txt
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Jib les videos l9dam
+        run: git fetch origin media --depth 1 && mkdir site && git archive FETCH_HEAD | tar -x -C site || mkdir -p site
+      - id: make
+        run: python generator/generate.py make site
+        env: { SITE_URL: "${{ steps.pages.outputs.base_url }}" }
+      - name: Sajjel les videos
+        if: steps.make.outputs.new == 'true'
+        run: |
+          cp -r site /tmp/media && cd /tmp/media && git init -q -b media && git add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "videos"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" media
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - if: steps.make.outputs.new == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - if: steps.make.outputs.new == 'true'
+        uses: actions/deploy-pages@v4
+      - name: Posting automatique
+        if: steps.make.outputs.auto == 'true'
+        run: python generator/generate.py post site
+        env: { BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}" }
+      - name: Khelli l'planning khddam
+        if: always()
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/video.yml/enable"
+        env: { GH_TOKEN: "${{ github.token }}" }

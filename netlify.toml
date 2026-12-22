@@ -1,0 +1,5 @@
+[build]
+  publish = "web"
+  command = "node -e \"const fs=require('fs');const r=process.env.REPOSITORY_URL||'';const m=r.match(/github\\.com[:\\/]([^\\/]+)\\/([^\\/.]+)/);if(!m)throw Error('GitHub repo?');fs.writeFileSync('web/repo.js','export default '+JSON.stringify({owner:m[1],repo:m[2]}))\""
+[functions]
+  directory = "netlify/functions"
